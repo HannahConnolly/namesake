@@ -5,34 +5,34 @@ import { isValidUsPhoneNumber } from "#lib/utils/usPhoneNumber";
 /** Feet and inches separated by a slash, such as 5/9. */
 const HEIGHT_PATTERN = /^\d+\/\d+$/;
 
-// Every user-facing string below is the DMV PDF's own label, used verbatim
+// Every user-facing string below is the DMV PDF's own label, only recased,
 // until the wording is rewritten by hand.
 export default defineSteps([
   {
     id: "transaction-type",
-    title: "TRANSACTION TYPE", // TODO: rewrite wording by hand
+    title: "Transaction type", // TODO: rewrite wording by hand
     // TODO: hand-write a hint that Update is the usual choice when changing a name or gender marker on an existing ID
     description:
       "TODO: hand-write a hint that Update is the usual choice when changing a name or gender marker on an existing ID",
     questions: [
       q.radioGroup("realIdChoice", {
-        label: "REAL ID CREDENTIAL OPT-IN/OPT OUT BOX", // TODO: rewrite wording by hand
+        label: "Real ID credential opt-in/opt out box", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          realId: "REAL ID CREDENTIAL",
+          realId: "Real ID credential",
           // TODO: rewrite wording by hand
-          nonRealId: "NON REAL ID CREDENTIAL",
+          nonRealId: "Non Real ID credential",
         },
       }),
       q.radioGroup("credentialType", {
-        label: "TRANSACTION TYPE", // TODO: rewrite wording by hand
+        label: "Transaction type", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          license: "LICENSE",
+          license: "License",
           // TODO: rewrite wording by hand
-          identificationCard: "IDENTIFICATION CARD",
+          identificationCard: "Identification card",
           // TODO: rewrite wording by hand
-          permit: "PERMIT",
+          permit: "Permit",
         },
       }),
       // The LI-1 has one row of actions for licenses and identification cards,
@@ -41,59 +41,59 @@ export default defineSteps([
         when: (data) =>
           data.credentialType === "license" ||
           data.credentialType === "identificationCard",
-        label: "LICENSE / IDENTIFICATION CARD", // TODO: rewrite wording by hand
+        label: "License / identification card", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          new: "NEW",
+          new: "New",
           // TODO: rewrite wording by hand
-          renew: "RENEW",
+          renew: "Renew",
           // TODO: rewrite wording by hand
-          duplicate: "DUPLICATE",
+          duplicate: "Duplicate",
           // TODO: rewrite wording by hand
-          outOfState: "OUT-OF-STATE",
+          outOfState: "Out-of-state",
           // TODO: rewrite wording by hand
-          update: "UPDATE",
+          update: "Update",
         },
       }),
       q.shortText("licenseUpdateDescription", {
         when: (data) =>
           data.credentialType !== "permit" && data.licenseAction === "update",
-        label: "UPDATE", // TODO: rewrite wording by hand
+        label: "Update", // TODO: rewrite wording by hand
       }),
       q.radioGroup("permitAction", {
         when: (data) => data.credentialType === "permit",
-        label: "PERMIT", // TODO: rewrite wording by hand
+        label: "Permit", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          new: "NEW",
+          new: "New",
           // TODO: rewrite wording by hand
-          renew: "RENEW",
+          renew: "Renew",
           // TODO: rewrite wording by hand
-          duplicate: "DUPLICATE",
+          duplicate: "Duplicate",
           // TODO: rewrite wording by hand
-          update: "UPDATE",
+          update: "Update",
         },
       }),
       q.shortText("permitUpdateDescription", {
         when: (data) =>
           data.credentialType === "permit" && data.permitAction === "update",
-        label: "UPDATE", // TODO: rewrite wording by hand
+        label: "Update", // TODO: rewrite wording by hand
       }),
     ],
   },
   {
     id: "applicant-information",
-    title: "APPLICANT'S INFORMATION", // TODO: rewrite wording by hand
+    title: "Applicant's information", // TODO: rewrite wording by hand
     questions: [
       q.name("newName"),
       q.shortText("suffix", {
-        label: "suffix", // Casing chosen by hand.
+        label: "Suffix", // TODO: rewrite wording by hand
       }),
       q.memorableDate("dateOfBirth", {
-        label: "DATE OF BIRTH", // TODO: rewrite wording by hand
+        label: "Date of birth", // TODO: rewrite wording by hand
       }),
       q.radioGroup("newGender", {
-        label: "GENDER", // TODO: rewrite wording by hand
+        label: "Gender", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
           Male: "M",
@@ -104,16 +104,16 @@ export default defineSteps([
         },
       }),
       q.shortText("socialSecurityNumber", {
-        label: "SOCIAL SECURITY NUMBER", // TODO: rewrite wording by hand
+        label: "Social Security number", // TODO: rewrite wording by hand
       }),
       q.shortText("existingLicenseNumber", {
-        label: "RI DRIVER'S LICENSE # / R.I. ID # / PERMIT #", // TODO: rewrite wording by hand
+        label: "RI driver's license # / R.I. ID # / permit #", // TODO: rewrite wording by hand
       }),
       q.email("email", {
-        label: "EMAIL ADDRESS", // TODO: rewrite wording by hand
+        label: "Email address", // TODO: rewrite wording by hand
       }),
       q.phone("phoneNumber", {
-        label: "TELEPHONE", // TODO: rewrite wording by hand
+        label: "Telephone", // TODO: rewrite wording by hand
         validate: (value) =>
           value === "" || isValidUsPhoneNumber(value)
             ? null
@@ -123,108 +123,108 @@ export default defineSteps([
   },
   {
     id: "address",
-    title: "STREET ADDRESS", // TODO: rewrite wording by hand
+    title: "Street address", // TODO: rewrite wording by hand
     questions: [
       q.address("residence", { address2: true }),
       q.checkbox("isMailingAddressDifferentFromResidence", {
-        label: "MAILING ADDRESS (IF DIFFERENT FROM RESIDENCE)", // TODO: rewrite wording by hand
+        label: "Mailing address (if different from residence)", // TODO: rewrite wording by hand
       }),
       q.subsection([q.address("mailing", { address2: true })], {
         when: (data) => data.isMailingAddressDifferentFromResidence === true,
-        title: "MAILING ADDRESS (IF DIFFERENT FROM RESIDENCE)", // TODO: rewrite wording by hand
+        title: "Mailing address (if different from residence)", // TODO: rewrite wording by hand
       }),
     ],
   },
   {
     id: "military",
-    title: "ACTIVE MILITARY", // TODO: rewrite wording by hand
+    title: "Active military", // TODO: rewrite wording by hand
     questions: [
       q.yesNo("isActiveMilitary", {
-        label: "ACTIVE MILITARY", // TODO: rewrite wording by hand
+        label: "Active military", // TODO: rewrite wording by hand
       }),
       q.yesNo("isDisabledVeteran", {
-        label: "100% DISABLED VETERAN", // TODO: rewrite wording by hand
+        label: "100% disabled veteran", // TODO: rewrite wording by hand
       }),
       q.yesNo("hasVeteranDesignation", {
-        label: "VETERAN DESIGNATION", // TODO: rewrite wording by hand
+        label: "Veteran designation", // TODO: rewrite wording by hand
       }),
     ],
   },
   {
     id: "place-of-birth",
-    title: "PLACE OF BIRTH", // TODO: rewrite wording by hand
+    title: "Place of birth", // TODO: rewrite wording by hand
     questions: [
       q.comboBox("birthplaceCountry", {
-        label: "COUNTRY", // TODO: rewrite wording by hand
+        label: "Country", // TODO: rewrite wording by hand
         placeholder: "Select a country",
       }),
       q.comboBox("birthplaceState", {
         when: (data) => data.birthplaceCountry === "US",
-        label: "STATE / PROVINCE", // TODO: rewrite wording by hand
+        label: "State / province", // TODO: rewrite wording by hand
         placeholder: "Select a state",
       }),
       q.shortText("birthplaceCity", {
-        label: "CITY", // TODO: rewrite wording by hand
+        label: "City", // TODO: rewrite wording by hand
       }),
     ],
   },
   {
     id: "physical-information",
-    title: "PHYSICAL INFORMATION", // TODO: rewrite wording by hand
+    title: "Physical information", // TODO: rewrite wording by hand
     questions: [
       q.shortText("height", {
-        label: "HEIGHT: FT./IN.", // TODO: rewrite wording by hand
+        label: "Height: ft./in.", // TODO: rewrite wording by hand
         validate: (value) =>
           value === "" || HEIGHT_PATTERN.test(value)
             ? null
             : "Enter feet and inches separated by a slash, such as 5/9.", // TODO: rewrite wording by hand
       }),
       q.shortText("weight", {
-        label: "WEIGHT: LBS.", // TODO: rewrite wording by hand
+        label: "Weight: lbs.", // TODO: rewrite wording by hand
       }),
       q.radioGroup("eyeColor", {
-        label: "EYE COLOR", // TODO: rewrite wording by hand
+        label: "Eye color", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          brown: "BROWN",
+          brown: "Brown",
           // TODO: rewrite wording by hand
-          green: "GREEN",
+          green: "Green",
           // TODO: rewrite wording by hand
-          gray: "GRAY",
+          gray: "Gray",
           // TODO: rewrite wording by hand
-          dichromatic: "DICHROMATIC",
+          dichromatic: "Dichromatic",
           // TODO: rewrite wording by hand
-          blue: "BLUE",
+          blue: "Blue",
           // TODO: rewrite wording by hand
-          pink: "PINK",
+          pink: "Pink",
           // TODO: rewrite wording by hand
-          hazel: "HAZEL",
+          hazel: "Hazel",
         },
       }),
       q.radioGroup("hairColor", {
-        label: "HAIR COLOR", // TODO: rewrite wording by hand
+        label: "Hair color", // TODO: rewrite wording by hand
         options: {
           // TODO: rewrite wording by hand
-          black: "BLACK",
+          black: "Black",
           // TODO: rewrite wording by hand
-          brown: "BROWN",
+          brown: "Brown",
           // TODO: rewrite wording by hand
-          white: "WHITE",
+          white: "White",
           // TODO: rewrite wording by hand
-          bald: "BALD",
+          bald: "Bald",
           // TODO: rewrite wording by hand
-          blonde: "BLONDE",
+          blonde: "Blonde",
           // TODO: rewrite wording by hand
-          red: "RED",
+          red: "Red",
           // TODO: rewrite wording by hand
-          gray: "GRAY",
+          gray: "Gray",
         },
       }),
     ],
   },
   {
     id: "general-questions",
-    title: "GENERAL QUESTIONS", // TODO: rewrite wording by hand
+    title: "General questions", // TODO: rewrite wording by hand
     questions: [
       q.yesNo("isUsCitizen", {
         label: "Are you a U.S. citizen?", // TODO: rewrite wording by hand
@@ -233,7 +233,7 @@ export default defineSteps([
         [
           q.shortText("immigrationDocumentNumber", {
             label:
-              "PASSPORT / EMPLOYMENT AUTHORIZATION / RESIDENT ALIEN CARD #", // TODO: rewrite wording by hand
+              "Passport / employment authorization / resident alien card #", // TODO: rewrite wording by hand
           }),
         ],
         { when: (data) => data.isUsCitizen === false },

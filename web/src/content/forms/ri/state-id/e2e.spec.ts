@@ -32,60 +32,60 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
 
   await test.step("Transaction type", async () => {
     await expect(
-      page.getByRole("heading", { name: "TRANSACTION TYPE" }),
+      page.getByRole("heading", { name: "Transaction type" }),
     ).toBeVisible();
     await page
-      .getByRole("radiogroup", { name: /REAL ID CREDENTIAL OPT/ })
-      .getByText("NON REAL ID CREDENTIAL", { exact: true })
+      .getByRole("radiogroup", { name: /Real ID credential opt/ })
+      .getByText("Non Real ID credential", { exact: true })
       .click();
     const action = page.getByRole("radiogroup", {
-      name: "LICENSE / IDENTIFICATION CARD",
+      name: "License / identification card",
     });
     await expect(action).toBeHidden();
     await page
-      .getByRole("radiogroup", { name: "TRANSACTION TYPE" })
-      .getByText("LICENSE", { exact: true })
+      .getByRole("radiogroup", { name: "Transaction type" })
+      .getByText("License", { exact: true })
       .click();
-    await expect(action.getByText("OUT-OF-STATE")).toBeVisible();
-    await action.getByText("UPDATE", { exact: true }).click();
-    await page.getByRole("textbox", { name: "UPDATE" }).fill("Name change");
+    await expect(action.getByText("Out-of-state")).toBeVisible();
+    await action.getByText("Update", { exact: true }).click();
+    await page.getByRole("textbox", { name: "Update" }).fill("Name change");
     await page.getByRole("button", { name: "Continue" }).click();
   });
 
   await test.step("Applicant's information", async () => {
     await expect(
-      page.getByRole("heading", { name: /APPLICANT.S INFORMATION/i }),
+      page.getByRole("heading", { name: /Applicant.s information/i }),
     ).toBeVisible();
     await page.getByRole("textbox", { name: "First name" }).fill("Marsha");
     await page.getByRole("textbox", { name: "Middle name" }).fill("P");
     await page
       .getByRole("textbox", { name: "Last or family name" })
       .fill("Johnson");
-    await page.getByRole("textbox", { name: "suffix" }).fill("Jr.");
+    await page.getByRole("textbox", { name: "Suffix" }).fill("Jr.");
     await page
-      .getByRole("spinbutton", { name: "month, DATE OF BIRTH" })
+      .getByRole("spinbutton", { name: "month, Date of birth" })
       .pressSequentially("01011970");
     await page
-      .getByRole("radiogroup", { name: "GENDER" })
+      .getByRole("radiogroup", { name: "Gender" })
       .getByText("X", { exact: true })
       .click();
     await page
-      .getByRole("textbox", { name: "SOCIAL SECURITY NUMBER" })
+      .getByRole("textbox", { name: "Social Security number" })
       .fill("123-45-6789");
     await page
-      .getByRole("textbox", { name: /RI DRIVER.S LICENSE/i })
+      .getByRole("textbox", { name: /RI driver.s license/i })
       .fill("1234567");
     await page
-      .getByRole("textbox", { name: "EMAIL ADDRESS" })
+      .getByRole("textbox", { name: "Email address" })
       .fill("test@email.com");
-    const telephone = page.getByRole("textbox", { name: "TELEPHONE" });
+    const telephone = page.getByRole("textbox", { name: "Telephone" });
     const telephoneError = page.getByText("Enter a 10-digit US phone number.");
     for (const invalid of ["555", "5551234", "0551234567", "5550234567"]) {
       await telephone.fill(invalid);
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(telephoneError).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: /APPLICANT.S INFORMATION/i }),
+        page.getByRole("heading", { name: /Applicant.s information/i }),
       ).toBeVisible();
     }
     await telephone.fill("12345678901");
@@ -97,7 +97,7 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
 
   await test.step("Address", async () => {
     await expect(
-      page.getByRole("heading", { name: "STREET ADDRESS" }),
+      page.getByRole("heading", { name: "Street address" }),
     ).toBeVisible();
     await page
       .getByRole("searchbox", { name: "Street address" })
@@ -115,12 +115,12 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
 
   await test.step("Active military", async () => {
     await expect(
-      page.getByRole("heading", { name: "ACTIVE MILITARY" }),
+      page.getByRole("heading", { name: "Active military" }),
     ).toBeVisible();
     for (const name of [
-      "ACTIVE MILITARY",
-      "100% DISABLED VETERAN",
-      "VETERAN DESIGNATION",
+      "Active military",
+      "100% disabled veteran",
+      "Veteran designation",
     ]) {
       await page
         .getByRole("radiogroup", { name })
@@ -132,29 +132,29 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
 
   await test.step("Place of birth", async () => {
     await expect(
-      page.getByRole("heading", { name: "PLACE OF BIRTH" }),
+      page.getByRole("heading", { name: "Place of birth" }),
     ).toBeVisible();
-    const countryCombobox = page.getByRole("combobox", { name: "COUNTRY" });
+    const countryCombobox = page.getByRole("combobox", { name: "Country" });
     await countryCombobox.fill("united states");
     await countryCombobox.press("ArrowDown");
     await countryCombobox.press("Enter");
 
     const stateCombobox = page.getByRole("combobox", {
-      name: "STATE / PROVINCE",
+      name: "State / province",
     });
     await stateCombobox.fill("rhode is");
     await stateCombobox.press("ArrowDown");
     await stateCombobox.press("Enter");
 
-    await page.getByRole("textbox", { name: "CITY" }).fill("Providence");
+    await page.getByRole("textbox", { name: "City" }).fill("Providence");
     await page.getByRole("button", { name: "Continue" }).click();
   });
 
   await test.step("Physical information", async () => {
     await expect(
-      page.getByRole("heading", { name: "PHYSICAL INFORMATION" }),
+      page.getByRole("heading", { name: "Physical information" }),
     ).toBeVisible();
-    const height = page.getByRole("textbox", { name: "HEIGHT" });
+    const height = page.getByRole("textbox", { name: "Height" });
     const heightError = page.getByText(
       "Enter feet and inches separated by a slash, such as 5/9.",
     );
@@ -163,28 +163,28 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(heightError).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: "PHYSICAL INFORMATION" }),
+        page.getByRole("heading", { name: "Physical information" }),
       ).toBeVisible();
     }
     await height.fill("5/9");
-    await page.getByRole("textbox", { name: "WEIGHT" }).fill("150");
+    await page.getByRole("textbox", { name: "Weight" }).fill("150");
     await page
-      .getByRole("radiogroup", { name: "EYE COLOR" })
-      .getByText("BROWN", { exact: true })
+      .getByRole("radiogroup", { name: "Eye color" })
+      .getByText("Brown", { exact: true })
       .click();
     await page
-      .getByRole("radiogroup", { name: "HAIR COLOR" })
-      .getByText("BLACK", { exact: true })
+      .getByRole("radiogroup", { name: "Hair color" })
+      .getByText("Black", { exact: true })
       .click();
     await page.getByRole("button", { name: "Continue" }).click();
   });
 
   await test.step("General questions", async () => {
     await expect(
-      page.getByRole("heading", { name: "GENERAL QUESTIONS" }),
+      page.getByRole("heading", { name: "General questions" }),
     ).toBeVisible();
     const immigrationNumber = page.getByRole("textbox", {
-      name: /PASSPORT \/ EMPLOYMENT AUTHORIZATION/,
+      name: /Passport \/ employment authorization/,
     });
     const citizen = page.getByRole("radiogroup", {
       name: "Are you a U.S. citizen?",
