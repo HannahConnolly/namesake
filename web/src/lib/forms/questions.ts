@@ -275,7 +275,7 @@ export const q = {
     });
   },
 
-  phone(name: string, options: LabelOptions = {}) {
+  phone(name: string, options: SingleFieldOptions<"phone"> = {}) {
     return singleField("phone", "phone", name, {
       ...options,
       label: options.label ?? "Phone number",

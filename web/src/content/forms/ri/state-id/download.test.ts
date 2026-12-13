@@ -48,6 +48,139 @@ describe("LI-1 veteran radios", () => {
   });
 });
 
+describe("LI-1 transaction type", () => {
+  const checked = (data: FormData) =>
+    Object.entries(fillLi1(data))
+      .filter(
+        ([name, value]) =>
+          name.match(/^is(Real|NonReal|License|Identification|Permit)/) &&
+          value === true,
+      )
+      .map(([name]) => name)
+      .sort();
+
+  it("checks nothing without an answer", () => {
+    expect(checked({})).toEqual([]);
+    expect(fillLi1({}).licenseUpdateDescription).toBeUndefined();
+    expect(fillLi1({}).permitUpdateDescription).toBeUndefined();
+  });
+
+  it.each([
+    ["new", "isLicenseNew"],
+    ["renew", "isLicenseRenew"],
+    ["duplicate", "isLicenseDuplicate"],
+    ["outOfState", "isLicenseOutOfState"],
+    ["update", "isLicenseUpdate"],
+  ] as const)("checks a license and %s", (licenseAction, box) => {
+    expect(checked({ credentialType: "license", licenseAction })).toEqual(
+      ["isLicense", box].sort(),
+    );
+  });
+
+  it("checks an identification card with the license row's action", () => {
+    expect(
+      checked({
+        credentialType: "identificationCard",
+        licenseAction: "update",
+      }),
+    ).toEqual(["isIdentificationCard", "isLicenseUpdate"]);
+  });
+
+  it.each([
+    ["new", "isPermitNew"],
+    ["renew", "isPermitRenew"],
+    ["duplicate", "isPermitDuplicate"],
+    ["update", "isPermitUpdate"],
+  ] as const)("checks a permit and %s", (permitAction, box) => {
+    expect(checked({ credentialType: "permit", permitAction })).toEqual(
+      ["isPermit", box].sort(),
+    );
+  });
+
+  it("ignores a stale action from another credential type", () => {
+    expect(checked({ credentialType: "permit", licenseAction: "new" })).toEqual(
+      ["isPermit"],
+    );
+    expect(checked({ credentialType: "license", permitAction: "new" })).toEqual(
+      ["isLicense"],
+    );
+  });
+
+  it("checks Real ID and non Real ID", () => {
+    expect(checked({ realIdChoice: "realId" })).toEqual(["isRealIdCredential"]);
+    expect(checked({ realIdChoice: "nonRealId" })).toEqual([
+      "isNonRealIdCredential",
+    ]);
+  });
+
+  it("fills the update description only for the chosen update", () => {
+    expect(
+      fillLi1({
+        credentialType: "license",
+        licenseAction: "update",
+        licenseUpdateDescription: "Name",
+        permitUpdateDescription: "stale",
+      }),
+    ).toMatchObject({
+      licenseUpdateDescription: "Name",
+      permitUpdateDescription: undefined,
+    });
+    expect(
+      fillLi1({
+        credentialType: "permit",
+        permitAction: "update",
+        permitUpdateDescription: "Name",
+        licenseUpdateDescription: "stale",
+      }),
+    ).toMatchObject({
+      permitUpdateDescription: "Name",
+      licenseUpdateDescription: undefined,
+    });
+    expect(
+      fillLi1({
+        credentialType: "license",
+        licenseAction: "new",
+        licenseUpdateDescription: "stale",
+      }).licenseUpdateDescription,
+    ).toBeUndefined();
+  });
+});
+
+describe("suffix", () => {
+  it("fills the suffix on both PDFs", () => {
+    const data: FormData = { suffix: "Jr." };
+    expect(fillLi1(data).suffix).toBe("Jr.");
+    expect(fillGender(data).suffix).toBe("Jr.");
+  });
+
+  it("leaves the suffix blank when unanswered", () => {
+    expect(fillLi1({}).suffix).toBeUndefined();
+    expect(fillGender({}).suffix).toBeUndefined();
+  });
+});
+
+describe("immigration document number", () => {
+  const number = "X1234567";
+
+  it("fills it for non-citizens", () => {
+    const result = fillLi1({
+      isUsCitizen: false,
+      immigrationDocumentNumber: number,
+    });
+    expect(result.immigrationDocumentNumber).toBe(number);
+  });
+
+  it("leaves it blank for citizens, even with a stale answer", () => {
+    expect(
+      fillLi1({ isUsCitizen: true, immigrationDocumentNumber: number })
+        .immigrationDocumentNumber,
+    ).toBeUndefined();
+    expect(
+      fillLi1({ immigrationDocumentNumber: number }).immigrationDocumentNumber,
+    ).toBeUndefined();
+  });
+});
+
 describe("LI-1 PDF radio groups", () => {
   const radios = async () => {
     const doc = await PDF.load(new Uint8Array(readFileSync(li1Path)));

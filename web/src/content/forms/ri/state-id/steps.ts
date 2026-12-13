@@ -9,10 +9,86 @@ const HEIGHT_PATTERN = /^\d+\/\d+$/;
 // until the wording is rewritten by hand.
 export default defineSteps([
   {
+    id: "transaction-type",
+    title: "TRANSACTION TYPE", // TODO: rewrite wording by hand
+    // TODO: hand-write a hint that Update is the usual choice when changing a name or gender marker on an existing ID
+    description:
+      "TODO: hand-write a hint that Update is the usual choice when changing a name or gender marker on an existing ID",
+    questions: [
+      q.radioGroup("realIdChoice", {
+        label: "REAL ID CREDENTIAL OPT-IN/OPT OUT BOX", // TODO: rewrite wording by hand
+        options: {
+          // TODO: rewrite wording by hand
+          realId: "REAL ID CREDENTIAL",
+          // TODO: rewrite wording by hand
+          nonRealId: "NON REAL ID CREDENTIAL",
+        },
+      }),
+      q.radioGroup("credentialType", {
+        label: "TRANSACTION TYPE", // TODO: rewrite wording by hand
+        options: {
+          // TODO: rewrite wording by hand
+          license: "LICENSE",
+          // TODO: rewrite wording by hand
+          identificationCard: "IDENTIFICATION CARD",
+          // TODO: rewrite wording by hand
+          permit: "PERMIT",
+        },
+      }),
+      // The LI-1 has one row of actions for licenses and identification cards,
+      // with an out-of-state box, and another for permits, without one.
+      q.radioGroup("licenseAction", {
+        when: (data) =>
+          data.credentialType === "license" ||
+          data.credentialType === "identificationCard",
+        label: "LICENSE / IDENTIFICATION CARD", // TODO: rewrite wording by hand
+        options: {
+          // TODO: rewrite wording by hand
+          new: "NEW",
+          // TODO: rewrite wording by hand
+          renew: "RENEW",
+          // TODO: rewrite wording by hand
+          duplicate: "DUPLICATE",
+          // TODO: rewrite wording by hand
+          outOfState: "OUT-OF-STATE",
+          // TODO: rewrite wording by hand
+          update: "UPDATE",
+        },
+      }),
+      q.shortText("licenseUpdateDescription", {
+        when: (data) =>
+          data.credentialType !== "permit" && data.licenseAction === "update",
+        label: "UPDATE", // TODO: rewrite wording by hand
+      }),
+      q.radioGroup("permitAction", {
+        when: (data) => data.credentialType === "permit",
+        label: "PERMIT", // TODO: rewrite wording by hand
+        options: {
+          // TODO: rewrite wording by hand
+          new: "NEW",
+          // TODO: rewrite wording by hand
+          renew: "RENEW",
+          // TODO: rewrite wording by hand
+          duplicate: "DUPLICATE",
+          // TODO: rewrite wording by hand
+          update: "UPDATE",
+        },
+      }),
+      q.shortText("permitUpdateDescription", {
+        when: (data) =>
+          data.credentialType === "permit" && data.permitAction === "update",
+        label: "UPDATE", // TODO: rewrite wording by hand
+      }),
+    ],
+  },
+  {
     id: "applicant-information",
     title: "APPLICANT'S INFORMATION", // TODO: rewrite wording by hand
     questions: [
       q.name("newName"),
+      q.shortText("suffix", {
+        label: "suffix", // Casing chosen by hand.
+      }),
       q.memorableDate("dateOfBirth", {
         label: "DATE OF BIRTH", // TODO: rewrite wording by hand
       }),
@@ -153,6 +229,15 @@ export default defineSteps([
       q.yesNo("isUsCitizen", {
         label: "Are you a U.S. citizen?", // TODO: rewrite wording by hand
       }),
+      q.subsection(
+        [
+          q.shortText("immigrationDocumentNumber", {
+            label:
+              "PASSPORT / EMPLOYMENT AUTHORIZATION / RESIDENT ALIEN CARD #", // TODO: rewrite wording by hand
+          }),
+        ],
+        { when: (data) => data.isUsCitizen === false },
+      ),
       q.yesNo("isOrganDonor", {
         label:
           "Do you want to register (or continue to be registered) as an Organ and Tissue Donor?", // TODO: rewrite wording by hand

@@ -30,6 +30,28 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
     await page.getByRole("button", { name: "Start" }).click();
   });
 
+  await test.step("Transaction type", async () => {
+    await expect(
+      page.getByRole("heading", { name: "TRANSACTION TYPE" }),
+    ).toBeVisible();
+    await page
+      .getByRole("radiogroup", { name: /REAL ID CREDENTIAL OPT/ })
+      .getByText("NON REAL ID CREDENTIAL", { exact: true })
+      .click();
+    const action = page.getByRole("radiogroup", {
+      name: "LICENSE / IDENTIFICATION CARD",
+    });
+    await expect(action).toBeHidden();
+    await page
+      .getByRole("radiogroup", { name: "TRANSACTION TYPE" })
+      .getByText("LICENSE", { exact: true })
+      .click();
+    await expect(action.getByText("OUT-OF-STATE")).toBeVisible();
+    await action.getByText("UPDATE", { exact: true }).click();
+    await page.getByRole("textbox", { name: "UPDATE" }).fill("Name change");
+    await page.getByRole("button", { name: "Continue" }).click();
+  });
+
   await test.step("Applicant's information", async () => {
     await expect(
       page.getByRole("heading", { name: /APPLICANT.S INFORMATION/i }),
@@ -39,6 +61,7 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
     await page
       .getByRole("textbox", { name: "Last or family name" })
       .fill("Johnson");
+    await page.getByRole("textbox", { name: "suffix" }).fill("Jr.");
     await page
       .getByRole("spinbutton", { name: "month, DATE OF BIRTH" })
       .pressSequentially("01011970");
@@ -160,6 +183,17 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
     await expect(
       page.getByRole("heading", { name: "GENERAL QUESTIONS" }),
     ).toBeVisible();
+    const immigrationNumber = page.getByRole("textbox", {
+      name: /PASSPORT \/ EMPLOYMENT AUTHORIZATION/,
+    });
+    const citizen = page.getByRole("radiogroup", {
+      name: "Are you a U.S. citizen?",
+    });
+    await expect(immigrationNumber).toBeHidden();
+    await citizen.getByText("No", { exact: true }).click();
+    await expect(immigrationNumber).toBeVisible();
+    await citizen.getByText("Yes", { exact: true }).click();
+    await expect(immigrationNumber).toBeHidden();
     for (const name of [
       "Are you a U.S. citizen?",
       "Do you want to register (or continue to be registered) as an Organ and Tissue Donor?",
