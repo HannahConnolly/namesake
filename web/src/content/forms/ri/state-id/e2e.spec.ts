@@ -55,7 +55,20 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
     await page
       .getByRole("textbox", { name: "EMAIL ADDRESS" })
       .fill("test@email.com");
-    await page.getByRole("textbox", { name: "TELEPHONE" }).fill("12345678901");
+    const telephone = page.getByRole("textbox", { name: "TELEPHONE" });
+    const telephoneError = page.getByText("Enter a 10-digit US phone number.");
+    for (const invalid of ["555", "5551234", "0551234567", "5550234567"]) {
+      await telephone.fill(invalid);
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(telephoneError).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: /APPLICANT.S INFORMATION/i }),
+      ).toBeVisible();
+    }
+    await telephone.fill("12345678901");
+    // The error goes away on blur, which moves the button up.
+    await telephone.blur();
+    await expect(telephoneError).toBeHidden();
     await page.getByRole("button", { name: "Continue" }).click();
   });
 
@@ -118,7 +131,19 @@ test("Rhode Island State ID", async ({ page }, testInfo) => {
     await expect(
       page.getByRole("heading", { name: "PHYSICAL INFORMATION" }),
     ).toBeVisible();
-    await page.getByRole("textbox", { name: "HEIGHT" }).fill("5/6");
+    const height = page.getByRole("textbox", { name: "HEIGHT" });
+    const heightError = page.getByText(
+      "Enter feet and inches separated by a slash, such as 5/9.",
+    );
+    for (const invalid of ["59", "5-9", "5/", "/9", "tall"]) {
+      await height.fill(invalid);
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(heightError).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "PHYSICAL INFORMATION" }),
+      ).toBeVisible();
+    }
+    await height.fill("5/9");
     await page.getByRole("textbox", { name: "WEIGHT" }).fill("150");
     await page
       .getByRole("radiogroup", { name: "EYE COLOR" })

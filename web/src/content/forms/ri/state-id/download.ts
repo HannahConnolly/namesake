@@ -5,6 +5,7 @@ import type { FormData } from "#lib/forms/questions";
 import { formatDateMMDDYYYY } from "#lib/utils/formatDateMMDDYYYY";
 import { formatFullName } from "#lib/utils/formatFullName";
 import { joinParts } from "#lib/utils/joinParts";
+import { formatNationalPhoneNumber } from "#lib/utils/usPhoneNumber";
 
 const GENDER_OPTIONS = { Male: "M", Female: "F", X: "X" } as const;
 
@@ -73,7 +74,9 @@ export default defineDownload({
         mailingCity: data.mailingCity,
         mailingState: data.mailingState,
         mailingZipCode: data.mailingZipCode,
-        phoneNumber: data.phoneNumber,
+        // The form prints an empty "(    )" before this box, so skip the +1
+        // and parentheses that the answer is stored with.
+        phoneNumber: formatNationalPhoneNumber(data.phoneNumber),
         isActiveMilitaryTrue: data.isActiveMilitary === true,
         isActiveMilitaryFalse: data.isActiveMilitary === false,
         isDisabledVeteran: toRadioOption(data.isDisabledVeteran, "YES", "NO_3"),

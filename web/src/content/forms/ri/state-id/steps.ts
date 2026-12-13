@@ -1,5 +1,9 @@
 import { defineSteps } from "#lib/forms/defineForm";
 import { q } from "#lib/forms/questions";
+import { isValidUsPhoneNumber } from "#lib/utils/usPhoneNumber";
+
+/** Feet and inches separated by a slash, such as 5/9. */
+const HEIGHT_PATTERN = /^\d+\/\d+$/;
 
 // Every user-facing string below is the DMV PDF's own label, used verbatim
 // until the wording is rewritten by hand.
@@ -34,6 +38,10 @@ export default defineSteps([
       }),
       q.phone("phoneNumber", {
         label: "TELEPHONE", // TODO: rewrite wording by hand
+        validate: (value) =>
+          value === "" || isValidUsPhoneNumber(value)
+            ? null
+            : "Enter a 10-digit US phone number.", // TODO: rewrite wording by hand
       }),
     ],
   },
@@ -90,6 +98,10 @@ export default defineSteps([
     questions: [
       q.shortText("height", {
         label: "HEIGHT: FT./IN.", // TODO: rewrite wording by hand
+        validate: (value) =>
+          value === "" || HEIGHT_PATTERN.test(value)
+            ? null
+            : "Enter feet and inches separated by a slash, such as 5/9.", // TODO: rewrite wording by hand
       }),
       q.shortText("weight", {
         label: "WEIGHT: LBS.", // TODO: rewrite wording by hand

@@ -31,7 +31,7 @@ export function ShortTextField({
           <TextField
             {...field}
             {...getLabelProps(smartquotes(label), labelHidden)}
-            isInvalid={invalid}
+            isInvalid={invalid || undefined}
             errorMessage={error?.message}
             {...props}
           />
