@@ -60,7 +60,11 @@ export interface WrittenField {
 
 /** Props of questions that write a single field, beyond its name. */
 interface SingleFieldPropsByKind {
-  shortText: { size?: number };
+  shortText: {
+    size?: number;
+    /** Returns an error message for an invalid value, or nothing if it is valid. */
+    validate?: (value: string) => string | null | undefined;
+  };
   longText: Record<never, never>;
   number: {
     minValue?: number;
@@ -80,7 +84,10 @@ interface SingleFieldPropsByKind {
     options: readonly { label: string; value: string }[];
     placeholder?: string;
   };
-  phone: Record<never, never>;
+  phone: {
+    /** Returns an error message for an invalid value, or nothing if it is valid. */
+    validate?: (value: string) => string | null | undefined;
+  };
   email: Record<never, never>;
   languageSelect: Record<never, never>;
   repeatingEntry: {
@@ -268,7 +275,7 @@ export const q = {
     });
   },
 
-  phone(name: string, options: LabelOptions = {}) {
+  phone(name: string, options: SingleFieldOptions<"phone"> = {}) {
     return singleField("phone", "phone", name, {
       ...options,
       label: options.label ?? "Phone number",

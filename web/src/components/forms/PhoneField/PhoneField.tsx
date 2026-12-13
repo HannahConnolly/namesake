@@ -56,7 +56,7 @@ export function PhoneField({
               const transformedValue = maskitoTransform(value, maskitoOptions);
               field.onChange(transformedValue);
             }}
-            isInvalid={invalid}
+            isInvalid={invalid || undefined}
             errorMessage={error?.message}
             {...props}
           />

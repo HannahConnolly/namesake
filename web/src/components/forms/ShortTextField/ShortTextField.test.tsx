@@ -56,4 +56,27 @@ describe("ShortTextField", () => {
     const childComponent = screen.getByTestId("child-component");
     expect(childComponent).toBeInTheDocument();
   });
+
+  it("shows the message from validate for an invalid value", async () => {
+    renderWithFormProvider(
+      <form>
+        <ShortTextField
+          label="Height"
+          name="height"
+          validate={(value) => (/^\d+\/\d+$/.test(value) ? null : "Invalid")}
+        />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+
+    const field = screen.getByLabelText("Height");
+    await userEvent.type(field, "59");
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("Invalid")).toBeInTheDocument();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, "5/9");
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(screen.queryByText("Invalid")).not.toBeInTheDocument();
+  });
 });
